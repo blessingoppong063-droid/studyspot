@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_room.html" import card %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Find your spot. <span class="hl">Bring your brain.</span></h1>
+    <p class="lead">See which study rooms have seats right now, grab one for the hours you need, and get a text before your slot starts.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('main.spaces') }}">Find a spot</a>
+      <a class="btn btn-white" href="{{ url_for('main.register') }}">Join free</a>
+    </div>
+    <div class="stickers">
+      <span class="sticker">{{ total_free }} seats free now</span>
+      <span class="sticker pink">{{ room_count }} spaces</span>
+      <span class="sticker ink">No-shows get released</span>
+    </div>
+  </div>
+  <div class="live" aria-label="Live availability">
+    <h2><span class="dotlive"></span>Live right now</h2>
+    {% for r in top %}
+    <a class="live-row" href="{{ url_for('main.room', room_id=r['id']) }}"><b>{{ r['name'] }}</b><span>{{ r['free'] }} free</span></a>
+    {% else %}
+    <div class="live-row"><b>No spaces yet</b></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div>
+  {% for _ in range(2) %}<span>QUIET ROOMS</span><span>✦</span><span>GROUP HUBS</span><span>✦</span><span>POWER PLUGS</span><span>✦</span><span>NIGHT OWLS WELCOME</span><span>✦</span><span>NO-SHOWS RELEASED</span><span>✦</span>{% endfor %}
+</div></div>
+
+<div class="section-head"><h2>How it works</h2></div>
+<section class="steps" aria-label="How it works">
+  <div class="step"><h3>Spot a space</h3><p>Every room shows its seats live, filled dots are taken, empty ones are yours.</p></div>
+  <div class="step"><h3>Book your hours</h3><p>Tap a time on the day strip, choose how long and how many seats, done.</p></div>
+  <div class="step"><h3>Check in</h3><p>We text you first. Check in near your start time or your seats go back to the pool.</p></div>
+</section>
+
+<div class="section-head"><h2>Open right now</h2><a href="{{ url_for('main.spaces') }}">See all spaces</a></div>
+{% if rooms %}<div class="grid">{% for r in rooms %}{{ card(r) }}{% endfor %}</div>
+{% else %}<div class="empty"><h3>No spaces yet</h3><p>Staff can add rooms from the admin page.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_room.html" import card %}
+{% block title %}Spaces | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="section-head" style="margin-top:0"><h2>Study spaces</h2></div>
+<div class="filters">
+  <a class="chip {{ 'on' if not kind }}" href="{{ url_for('main.spaces', q=q or None, free='1' if free_only else None) }}">All</a>
+  {% for key, label in kinds.items() %}
+  <a class="chip {{ 'on' if kind == key }}" href="{{ url_for('main.spaces', kind=key, q=q or None, free='1' if free_only else None) }}">{{ label }}</a>
+  {% endfor %}
+  <form class="search" method="get" action="{{ url_for('main.spaces') }}" role="search">
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by room or building" aria-label="Search spaces" maxlength="40">
+    <label class="check"><input type="checkbox" name="free" value="1" {{ 'checked' if free_only }}> Seats free now</label>
+    <button class="btn btn-small" type="submit">Go</button>
+  </form>
+</div>
+{% if rooms %}
+  <div class="grid">{% for r in rooms %}{{ card(r) }}{% endfor %}</div>
+{% else %}
+  <div class="empty"><h3>No spaces match</h3><p>Try another type, or untick “seats free now”.</p><a class="btn" href="{{ url_for('main.spaces') }}">Clear filters</a></div>
+{% endif %}
+{% endblock %}

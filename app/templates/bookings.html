@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My bookings | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ upcoming|length }}</b>upcoming</div>
+  <div class="stat"><b>{{ studied }}</b>hours studied this month</div>
+  <div class="stat"><b>{{ past|length }}</b>recent sessions</div>
+</div>
+
+<div class="section-head" style="margin-top:0"><h2>Coming up</h2><a href="{{ url_for('main.spaces') }}">Book another</a></div>
+{% for b in upcoming %}
+<div class="ticket {{ 'live-now' if b['status'] == 'checked_in' }}">
+  <div>
+    <h3>{{ b['room_name'] }}</h3>
+    <p>{{ b['start_at']|dayname }}, {{ b['start_at']|clock }} to {{ b['end_at']|clock }}. {{ b['seats'] }} {{ 'seat' if b['seats'] == 1 else 'seats' }}.</p>
+    <span class="status {{ b['status'] }}">{{ 'checked in' if b['status'] == 'checked_in' else 'booked' }}</span>
+  </div>
+  <div class="acts">
+    {% if b['status'] == 'booked' %}
+      {% if b['id'] in can_checkin %}
+      <form method="post" action="{{ url_for('main.checkin', booking_id=b['id']) }}">{{ csrf_input() }}<button class="btn btn-small" type="submit">I’m here</button></form>
+      {% else %}<span class="hint" style="align-self:center">Check-in opens 10 min before</span>{% endif %}
+      <form method="post" action="{{ url_for('main.cancel', booking_id=b['id']) }}">{{ csrf_input() }}<button class="btn btn-white btn-small" type="submit">Cancel</button></form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="empty"><h3>Nothing booked</h3><p>Grab a seat before the good ones go.</p><a class="btn" href="{{ url_for('main.spaces') }}">Find a spot</a></div>
+{% endfor %}
+
+{% if past %}
+<div class="section-head"><h2>Earlier</h2></div>
+<div class="panel table-wrap" style="padding:10px 18px">
+  <table>
+    <tr><th>Room</th><th>When</th><th>Seats</th><th>Status</th></tr>
+    {% for b in past %}
+    <tr><td>{{ b['room_name'] }}</td><td>{{ b['start_at']|dayname }}, {{ b['start_at']|clock }}</td><td>{{ b['seats'] }}</td><td><span class="status {{ b['status'] }}">{{ b['status'].replace('_', ' ') }}</span></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

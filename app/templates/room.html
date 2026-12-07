@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_room.html" import pips, badge %}
+{% block title %}{{ r['name'] }} | {{ app_name }}{% endblock %}
+{% block content %}
+<section class="banner" data-kind="{{ r['kind'] }}">
+  {{ badge(r) }}
+  <h1>{{ r['name'] }}</h1>
+  <p>{{ kinds[r['kind']] }} space{% if r['building'] %} in {{ r['building'] }}{% endif %}{% if r['floor'] %}, {{ r['floor'] }}{% endif %}</p>
+  {{ pips(r) }}
+  <p style="margin-bottom:10px"><strong>{{ r['free'] }} of {{ r['capacity'] }}</strong> seats free right now</p>
+  <div class="tags">{% for t in r['tags'] %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+</section>
+
+<section class="panel">
+  <h2>Pick your time</h2>
+  <div class="daytabs">
+    <a class="chip {{ 'on' if day_key == 'today' }}" href="{{ url_for('main.room', room_id=r['id'], day='today') }}">Today</a>
+    <a class="chip {{ 'on' if day_key == 'tomorrow' }}" href="{{ url_for('main.room', room_id=r['id'], day='tomorrow') }}">Tomorrow</a>
+    <span class="hint" style="align-self:center">{{ day.strftime('%A %d %B') }}</span>
+  </div>
+  <div class="scroll">
+    <div class="strip" style="--n:{{ cells|length }}" role="group" aria-label="Seats free each hour">
+      {% for c in cells %}<button type="button" class="cell {{ c['state'] }}" data-hour="{{ c['hour'] }}" title="{{ '%02d' % c['hour'] }}:00, {{ c['free'] }} seats free" {% if c['state'] in ('full', 'past') %}disabled{% endif %}>{{ c['free'] }}</button>{% endfor %}
+    </div>
+    <div class="hours" style="--n:{{ cells|length }}" aria-hidden="true">{% for c in cells %}<span>{{ '%02d' % c['hour'] }}</span>{% endfor %}</div>
+  </div>
+  <div class="legend"><span><i style="background:var(--lime)"></i>Plenty free</span><span><i style="background:var(--pink)"></i>Nearly full</span><span><i style="background:var(--ink)"></i>Full</span><span><i style="background:#E4E4DF"></i>Past</span></div>
+</section>
+
+<section class="panel">
+  <h2>Book it</h2>
+  {% if not r['is_open'] %}
+    <p>This space is closed right now. Pick another one from <a href="{{ url_for('main.spaces') }}">Spaces</a>.</p>
+  {% elif not user %}
+    <p>Log in to book a seat.</p>
+    <a class="btn" href="{{ url_for('main.login') }}">Log in</a> <a class="btn btn-white" href="{{ url_for('main.register') }}">Join free</a>
+  {% elif not bookable %}
+    <p>Nothing left to book on this day. Try {{ 'tomorrow' if day_key == 'today' else 'today' }}.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('main.book', room_id=r['id']) }}" id="book-form">
+    {{ csrf_input() }}
+    <input type="hidden" name="day" value="{{ day_key }}">
+    <div class="row">
+      <div><label class="f" for="start_hour">Start time</label>
+        <select id="start_hour" name="start_hour" required>
+          {% for c in bookable %}<option value="{{ c['hour'] }}">{{ '%02d' % c['hour'] }}:00 ({{ c['free'] }} free)</option>{% endfor %}
+        </select></div>
+      <div><label class="f" for="duration">How long</label>
+        <select id="duration" name="duration">{% for h in range(1, max_hours + 1) %}<option value="{{ h }}">{{ h }} hour{{ 's' if h > 1 }}</option>{% endfor %}</select></div>
+      <div><label class="f" for="seats">Seats</label>
+        <input id="seats" name="seats" type="number" min="1" max="{{ r['capacity'] }}" value="1" required></div>
+    </div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+    <p><button class="btn btn-cobalt" type="submit" style="margin-top:18px">Lock it in</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

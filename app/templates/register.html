@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Join | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <h2>Join {{ app_name }}</h2>
+  <p class="hint">Your phone number is your login, and where we text your reminders.</p>
+  <form method="post">
+    {{ csrf_input() }}
+    <label class="f" for="full_name">Full name</label>
+    <input id="full_name" name="full_name" autocomplete="name" required>
+    <label class="f" for="phone">Phone number</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="0241234567" required>
+    <label class="f" for="password">Password <span class="hint">(6 or more characters)</span></label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+    <p><button class="btn btn-block" type="submit" style="margin-top:22px">Create account</button></p>
+  </form>
+  <p class="switch">Already in? <a href="{{ url_for('main.login') }}">Log in</a></p>
+</div>
+{% endblock %}

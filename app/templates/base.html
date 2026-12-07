@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#C6F432">
+  <title>{% block title %}{{ app_name }}: grab a study spot{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="confetti" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="{{ app_name }} home">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
+        {{ app_name }}
+      </a>
+      <nav aria-label="Main">
+        <a href="{{ url_for('main.spaces') }}" {% if request.endpoint in ('main.spaces', 'main.room') %}aria-current="page"{% endif %}>Spaces</a>
+        {% if user %}
+          <a href="{{ url_for('main.my_bookings') }}" {% if request.endpoint == 'main.my_bookings' %}aria-current="page"{% endif %}>My bookings</a>
+          {% if user['role'] == 'staff' %}<a href="{{ url_for('main.admin') }}" {% if request.endpoint == 'main.admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+          <span class="who">{{ user['full_name'].split()[0] }}</span>
+          <form method="post" action="{{ url_for('main.logout') }}">{{ csrf_input() }}<button class="link" type="submit">Log out</button></form>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Log in</a>
+          <a class="btn btn-small" href="{{ url_for('main.register') }}">Join free</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">{{ app_name }} is a student project. Be kind: check in, or release your seats.</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

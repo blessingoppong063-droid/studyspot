@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ usage }}%</b>seats in use now</div>
+  <div class="stat"><b>{{ today_count }}</b>bookings today</div>
+  <div class="stat"><b>{{ in_use }}/{{ capacity }}</b>seats taken</div>
+</div>
+
+<section class="panel">
+  <h2>Spaces</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Space</th><th>Type</th><th>Now</th><th>Capacity</th><th>Open</th></tr>
+    {% for r in rooms %}
+    <tr>
+      <td><strong>{{ r['name'] }}</strong><br><span class="hint">{{ r['building'] }}</span></td>
+      <td>{{ kinds[r['kind']] }}</td>
+      <td>{{ r['taken'] }}/{{ r['capacity'] }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('main.set_capacity', room_id=r['id']) }}">{{ csrf_input() }}
+        <input name="capacity" type="number" min="1" max="40" value="{{ r['capacity'] }}" style="width:84px;min-height:38px;padding:4px 10px" aria-label="Capacity of {{ r['name'] }}">
+        <button class="btn btn-small btn-white" type="submit">Save</button></form></td>
+      <td><form class="inline" method="post" action="{{ url_for('main.toggle_room', room_id=r['id']) }}">{{ csrf_input() }}
+        <button class="btn btn-small {{ 'btn-pink' if r['is_open'] else '' }}" type="submit">{{ 'Close' if r['is_open'] else 'Reopen' }}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section class="panel">
+  <h2>Today’s bookings</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Time</th><th>Student</th><th>Space</th><th>Seats</th><th>Status</th><th></th></tr>
+    {% for b in bookings %}
+    <tr>
+      <td>{{ b['start_at']|clock }} to {{ b['end_at']|clock }}</td><td>{{ b['full_name'] }}</td><td>{{ b['room_name'] }}</td><td>{{ b['seats'] }}</td>
+      <td><span class="status {{ b['status'] }}">{{ b['status'].replace('_', ' ') }}</span></td>
+      <td>{% if b['status'] in ('booked', 'checked_in') %}<form class="inline" method="post" action="{{ url_for('main.admin_cancel', booking_id=b['id']) }}">{{ csrf_input() }}<button class="btn btn-small btn-white" type="submit">Cancel</button></form>{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="hint">No bookings today yet.</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="panel">
+  <h2>Add a space</h2>
+  <form method="post" action="{{ url_for('main.add_room') }}">
+    {{ csrf_input() }}
+    <div class="row">
+      <div><label class="f" for="name">Name</label><input id="name" name="name" required maxlength="40"></div>
+      <div><label class="f" for="building">Building</label><input id="building" name="building" maxlength="40"></div>
+      <div><label class="f" for="floor">Floor</label><input id="floor" name="floor" maxlength="20"></div>
+    </div>
+    <div class="row two">
+      <div><label class="f" for="kind">Type</label><select id="kind" name="kind">{% for k, label in kinds.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div>
+      <div><label class="f" for="capacity">Seats</label><input id="capacity" name="capacity" type="number" min="1" max="40" value="8" required></div>
+    </div>
+    <label class="f">Amenities</label>
+    <div class="checks">{% for k, label in amenities.items() %}<label><input type="checkbox" name="amenities" value="{{ k }}"> {{ label }}</label>{% endfor %}</div>
+    <p><button class="btn btn-cobalt" type="submit" style="margin-top:18px">Add space</button></p>
+  </form>
+</section>
+{% endblock %}

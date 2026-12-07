@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <h2>Welcome back</h2>
+  <form method="post">
+    {{ csrf_input() }}
+    <label class="f" for="phone">Phone number</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+    <label class="f" for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p><button class="btn btn-block" type="submit" style="margin-top:22px">Log in</button></p>
+  </form>
+  <p class="switch">New here? <a href="{{ url_for('main.register') }}">Join free</a></p>
+</div>
+{% endblock %}

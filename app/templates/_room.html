@@ -1,0 +1,29 @@
+{% macro pips(r) %}
+<div class="pips" role="img" aria-label="{{ r['free'] }} of {{ r['capacity'] }} seats free">
+  {% for i in range(r['capacity']) %}<span class="pip {{ 'taken' if i < r['taken'] }}" style="--i:{{ i }}"></span>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro badge(r) %}
+{% if r['state'] == 'closed' %}<span class="sticker grey">Closed</span>
+{% elif r['state'] == 'full' %}<span class="sticker ink">Full</span>
+{% elif r['state'] == 'busy' %}<span class="sticker pink">{{ r['free'] }} left</span>
+{% else %}<span class="sticker">{{ r['free'] }} free</span>{% endif %}
+{% endmacro %}
+
+{% macro card(r) %}
+<article class="room" data-kind="{{ r['kind'] }}">
+  <a class="cover" href="{{ url_for('main.room', room_id=r['id']) }}">
+    <div class="room-head">
+      {{ badge(r) }}
+      <h3>{{ r['name'] }}</h3>
+      <small>{{ r['building'] }}{% if r['floor'] %}, {{ r['floor'] }}{% endif %}</small>
+    </div>
+    <div class="room-body">
+      {{ pips(r) }}
+      <div class="count">{{ r['free'] }} of {{ r['capacity'] }} seats free now</div>
+      <div class="tags">{% for t in r['tags'] %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </a>
+</article>
+{% endmacro %}
